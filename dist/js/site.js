@@ -10,7 +10,7 @@ const jst=(y,m,d,h,i=0)=>Date.UTC(y,m-1,d,h-9,i);
 const F=t=>{const d=new Date(t+9*HR);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),i:d.getUTCMinutes(),s:d.getUTCSeconds()}};
 const W=s=>s.replaceAll('｜','<wbr>'); // ｜は折り返してよい位置
 const p2=n=>String(n).padStart(2,'0'),hm=t=>{const f=F(t);return f.h+':'+p2(f.i)},md=t=>{const f=F(t);return f.m+'月'+f.d+'日'};
-const T={first:jst(2026,12,31,19),b0:jst(2026,12,31,22,12),mid:jst(2027,1,1,0),s0:jst(2027,1,1,5,27),s1:jst(2027,1,1,7,32),last:jst(2027,1,1,20),end:jst(2027,1,7,18)};
+const T={b0:jst(2026,12,31,22,12),mid:jst(2027,1,1,0),s0:jst(2027,1,1,5,27),s1:jst(2027,1,1,7,32),end:jst(2027,1,7,18)};
 const store=(k,v,s=localStorage)=>{try{if(v===undefined)return JSON.parse(s.getItem(k));s.setItem(k,JSON.stringify(v))}catch(e){return null}};
 /* 時計。ふだんは端末の時計そのもの。確認中だけ、指定した時刻から進む */
 let ck=PREVIEW&&store('jc-clock',undefined,sessionStorage)||{sp:0};
@@ -57,13 +57,11 @@ on.min.push(t=>{const o=t<T.end;$$('[data-uke]').forEach(e=>e.innerHTML=`<span c
 
 /* ホーム */
 if($('home-h')){
-  const P=[[-Infinity,'年の｜干支の｜交代は、｜1月1日｜午前0時です。','午｜（うま）から｜未｜（ひつじ）へ、｜業務を｜引き継ぎます。｜引継書の｜作成と、｜煩悩の｜提出を｜受け付けています。','日本の交代まで',T.mid],
-  [T.first,'世界の｜交代を｜開始しました。','キリスィマスィ島｜（キリバス）から｜順に、｜年の｜干支を｜未に｜変更しています。','煩悩の処理開始まで',T.b0+MIN],
-  [T.b0+MIN,'煩悩を｜処理しています。','1分に｜1件ずつ｜鐘を｜つき、｜108件を｜処理します。｜第108号は｜新年に｜処理します。','日本の交代まで',T.mid],
-  [T.mid,'年の｜干支は、｜未に｜交代しました。','本年も｜よろしく｜お願いいたします。｜世界の｜交代は｜継続中です。','国内最初の日の出まで',T.s0],
+  const P=[[-Infinity,'年の｜干支の｜交代は、｜1月1日｜午前0時です。','午｜（うま）から｜未｜（ひつじ）へ、｜業務を｜引き継ぎます。｜引継書の｜作成と、｜煩悩の｜提出を｜受け付けています。','次の交代まで',T.mid],
+  [T.b0+MIN,'煩悩を｜処理しています。','1分に｜1件ずつ｜鐘を｜つき、｜108件を｜処理します。｜第108号は｜新年に｜処理します。','次の交代まで',T.mid],
+  [T.mid,'年の｜干支は、｜未に｜交代しました。','本年も｜よろしく｜お願いいたします。','国内最初の日の出まで',T.s0],
   [T.s0,'初日の出を｜実施しています。','南鳥島から｜順に、｜日の出を｜迎えています。','国内最後の日の出まで',T.s1],
-  [T.s1,'国内の｜交代業務は｜完了しました。','初日の出も｜終了しました。｜世界の｜交代は｜継続中です。','世界の交代完了まで',T.last],
-  [T.last,'本年の｜交代は｜完了しました。','旧暦の｜地域では、｜2月まで｜午が｜続投します。','次の交代（未から申）まで',jst(2028,1,1,0)],
+  [T.s1,'本年の｜交代業務は｜完了しました。','初日の出も｜終了しました。｜引継書と｜煩悩は、｜1月7日まで｜受け付けています。','次の交代（未から申）まで',jst(2028,1,1,0)],
   [T.end,'本年の｜窓口は｜終了しました。','ご利用｜ありがとうございました。｜次回は、｜未から｜申への｜交代です。','次の交代（未から申）まで',jst(2028,1,1,0)]];
   let pi=-1;
   on.sec.push(t=>{const i=P.findLastIndex(p=>t>=p[0]),p=P[i];if(i!==pi){pi=i;$('home-h').innerHTML=W(p[1]);$('home-s').innerHTML=W(p[2]);$('cd-l').textContent=p[3]}
@@ -71,26 +69,6 @@ if($('home-h')){
   on.min.push(t=>{$('home-news').innerHTML=published(t).slice(0,6).map(newsLi).join('');
     $$('[data-day]').forEach(e=>e.classList.toggle('today',md(t)===e.dataset.day))});
   on.bell.push((t,b)=>{$('home-b').innerHTML=b?b===108?W('全108件の｜処理を｜完了しました。'):`第${b}号まで処理しました。`:W('12月31日｜22時13分に｜開始します。')});
-}
-
-/* 世界の交代 */
-if($('dial')){
-  const ETO=[...'子丑寅卯辰巳午未申酉戌亥'],sn=a=>Math.sin(a*Math.PI/180),cs=a=>Math.cos(a*Math.PI/180);
-  $('dial').innerHTML=`<defs><clipPath id="sw"><path id="swp"/></clipPath><clipPath id="disc"><circle r="292"/></clipPath></defs>
-  <circle r="344" fill="#fff" stroke="#13294f" stroke-width="3"/><circle r="292" fill="#d5e0f0"/><g clip-path="url(#disc)"><circle r="292" fill="#fff" clip-path="url(#sw)"/><path d="${WORLD}" fill="#1c3a6e" fill-rule="evenodd"/><path d="${WORLD}" fill="#c02c1a" fill-rule="evenodd" clip-path="url(#sw)"/></g><circle r="292" fill="none" stroke="#13294f" stroke-width="3"/>
-  ${ETO.map((c,i)=>`<text x="${(318*sn(i*30)).toFixed(1)}" y="${(-318*cs(i*30)+11).toFixed(1)}" text-anchor="middle" font-size="31" font-family="BIZ UDPMincho,Yu Mincho,serif" fill="${c==='未'?'#c02c1a':'#13294f'}">${c}</text><path d="M0-344V-334" transform="rotate(${i*30+15})" stroke="#13294f" stroke-width="2"/>`).join('')}
-  <g id="dots"></g><g id="ndl"><path d="M0 0V-292" stroke="#c02c1a" stroke-width="5"/><circle r="8" fill="#c02c1a" stroke="#fff" stroke-width="2"/></g>
-  <g id="who"><circle r="27" fill="#fff" stroke="#c02c1a" stroke-width="5"/><text y="12" text-anchor="middle" font-size="34" font-weight="700" font-family="BIZ UDPMincho,Yu Mincho,serif" fill="#c02c1a">未</text></g><g id="lab"></g>`;
-  const sel=$('city');
-  const draw=t=>{const a=Math.max(0,Math.min(360,(t-jst(2026,12,31,21))/HR*15)),e=Math.min(a,359.99),k=sel?+sel.value:D.city.findIndex(c=>c.n==='東京');
-    $('swp').setAttribute('d',a<=0?'':`M0 0V-400A400 400 0 ${e>180?1:0} 1 ${400*sn(e)} ${-400*cs(e)}Z`);$('ndl').setAttribute('transform',`rotate(${a})`);$('who').setAttribute('transform',`translate(${312*sn(a)} ${-312*cs(a)})`);
-    $('dots').innerHTML=D.city.map((c,i)=>{const d=t>=c.t&&!c.late;return`<circle cx="${c.x}" cy="${c.y}" r="${i===k?8:4.2}" fill="${d?'#fff':c.late&&t>=c.t?'#f0b93a':'#fff'}" stroke="${d?'#c02c1a':'#13294f'}" stroke-width="${i===k?4:2.2}"/>`}).join('');
-    const c=D.city[k],w=c.n.length*19+18,x=Math.max(-280,Math.min(280-w,c.x-w/2)),y=c.y<-230?c.y+16:c.y-46;
-    $('lab').innerHTML=`<rect x="${x}" y="${y}" width="${w}" height="30" fill="#13294f"/><text x="${x+w/2}" y="${y+22}" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">${c.n}</text>`;
-    if($('cityOut'))$('cityOut').innerHTML=c.late?`<b>${c.late}</b>に交代します。旧暦の<wbr>地域の<wbr>ため、<wbr>それまでは<wbr>午が<wbr>続投します。`:`日本時間 <b class="num">${md(c.t)} ${hm(c.t)}</b> ${t>=c.t?'に交代しました。':'に交代します。'}`;
-    if($('nDone')){const v=D.city.filter(c=>!c.late);$('nDone').textContent=v.filter(c=>t>=c.t).length;$$('#ct tbody tr').forEach(r=>{const c=D.city[r.dataset.i],s=r.lastElementChild,q=c.late&&t>=c.t?['no','午が続投']:t>=c.t?['ed','交代済み']:c.t-t<HR?['no','まもなく']:['ok','予定'];s.innerHTML=`<span class="st ${q[0]}">${q[1]}</span>`})}};
-  on.min.push(draw);sel?.addEventListener('change',()=>draw(now()));
-  $('reg')?.addEventListener('change',e=>$$('#ct tbody tr').forEach(r=>r.hidden=!!e.target.value&&r.dataset.r!==e.target.value));
 }
 
 /* 初日の出 */
@@ -173,7 +151,7 @@ if($('sr')&&typeof IDX!=='undefined'){const i=$('q'),run=window.runSearch=()=>{c
   i.value=store('jc-q',undefined,sessionStorage)||'';store('jc-q','',sessionStorage);run();i.addEventListener('input',()=>{if(!i.value.trim())$('sr').textContent=''})}
 
 /* 職員用の時計 */
-if(PREVIEW){const P=[['いま',0],['大晦日19時',T.first+30*MIN],['鐘',T.b0+37*MIN-4000],['年越し直前',T.mid-12000],['年越し後',T.mid+2*HR],['日の出',jst(2027,1,1,6,46)],['交代完了',T.last+HR],['窓口終了後',T.end+HR]],d=document.createElement('details');d.id='pv';d.innerHTML='<summary>試写</summary><div><p><b>試写用の時計</b> <span class="num" id="pvt"></span></p>'+P.map((p,i)=>`<button type="button" data-p="${i}">${p[0]}</button>`).join('')+'<button type="button" data-p="f">60倍速</button><button type="button" data-p="w">天候の見本</button></div>';document.body.append(d);d.open=!!store('jc-pv',undefined,sessionStorage);d.addEventListener('toggle',()=>store('jc-pv',d.open?1:0,sessionStorage));
+if(PREVIEW){const P=[['いま',0],['鐘',T.b0+37*MIN-4000],['年越し直前',T.mid-12000],['年越し後',T.mid+2*HR],['日の出',jst(2027,1,1,6,46)],['日の出の後',T.s1+HR],['窓口終了後',T.end+HR]],d=document.createElement('details');d.id='pv';d.innerHTML='<summary>試写</summary><div><p><b>試写用の時計</b> <span class="num" id="pvt"></span></p>'+P.map((p,i)=>`<button type="button" data-p="${i}">${p[0]}</button>`).join('')+'<button type="button" data-p="f">60倍速</button><button type="button" data-p="w">天候の見本</button></div>';document.body.append(d);d.open=!!store('jc-pv',undefined,sessionStorage);d.addEventListener('toggle',()=>store('jc-pv',d.open?1:0,sessionStorage));
   const mk=()=>$$('#pv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==='f'?ck.sp===60:b.dataset.p==='w'?!!store('jc-wx',undefined,sessionStorage):+b.dataset.p===(ck.i||0)));mk();
   d.addEventListener('click',e=>{const p=e.target.dataset?.p;if(!p)return;if(p==='w'){store('jc-wx',store('jc-wx',undefined,sessionStorage)?0:1,sessionStorage);location.reload();return}
     if(p==='f'){const t=now();ck={sim:t,real:Date.now(),sp:ck.sp===60?1:60,i:ck.i}}else ck=+p?{sim:P[p][1],real:Date.now(),sp:1,i:+p}:{sp:0,i:0};store('jc-clock',ck,sessionStorage);L={};mk();tick()});

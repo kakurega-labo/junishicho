@@ -133,3 +133,7 @@ details.q{border-bottom:1px solid var(--line)}details.q summary{padding:13px 0;f
 .fuv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}.fuv figure{background:var(--pale);padding:12px 6px 6px}.fuv figcaption{padding-left:10px;font-size:.93rem}.fuv img{display:block;width:100%;height:auto}@media(max-width:700px){.fuv{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.fb{padding-inline:12px}.fb button{font-size:.875rem;padding-inline:4px}}
 #board tbody tr{height:66px}#board td,#board th{padding-block:6px}
+/* 映像 */
+.mv{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0d1834;border:1px solid var(--line)}.mv+.q{margin-top:14px}
+/* 長官あいさつ：幅の狭い画面では、文を肖像の下まで回り込ませる */
+@media(max-width:700px){.gr{display:block}.gr::after{content:"";display:block;clear:both}.gr .por{float:left;width:120px;margin:6px 16px 8px 0}}
